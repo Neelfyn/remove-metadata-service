@@ -2,6 +2,10 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>RemoveMetadataVersion</key>
+	<string>0.7.2</string>
+	<key>ExiftoolVersion</key>
+	<string>13.55</string>
 	<key>NSServices</key>
 	<array>
 		<dict>
@@ -31,6 +35,7 @@
 				<string>public.heic</string>
 				<string>public.heif</string>
 				<string>public.tiff</string>
+				<string>public.avif</string>
 				<string>org.webmproject.webp</string>
 				<string>com.adobe.illustrator.ai-image</string>
 				<string>com.adobe.pdf</string>

@@ -1,15 +1,19 @@
 # Remove Metadata
 [Remove Metadata](https://github.com/Neelfyn/remove-metadata-service) is a Quick Action for macOS. It adds a "service" context menu item, as well as an icon in the preview bar in the Finder, which both let you conveniently strip metadata (such as camera model and GPS location) from images, PDFs, and some video files.
 
-It is compatible with Mac OS X 10.7 Lion through macOS 15 Sequoia.
+It is compatible with Mac OS X 10.7 Lion through macOS 27 Golden Gate.
 
 ## Installation
 
-[Download the latest release](https://github.com/Neelfyn/remove-metadata-service/releases), unzip it, and double-click `Remove Metadata.workflow`. Then, click *Install*. That's it!
+[Download the latest release](https://github.com/Neelfyn/remove-metadata-service/releases), unzip it, and double-click `Remove Metadata.workflow`. Then, click **Install**. That's it!
+
+On macOS 14 Sonoma and later, after clicking Install, a futher dialog reminds you that the file has been downloaded from the internet. You simply have to click **Install** again.
+
+This installs Remove Metadata for the current user. If you wish to install it for all users on your system, you can manually copy `Remove Metadata.workflow` to `/Library/Services/`.
 
 ## Usage
 
-In the Finder, right-click a supported file, such as a JPG image, and select "Remove Metadata" (depending on your version of macOS, it may be in a "Services" or "Quick Actions" submenu). Alternatively, if you've enabled *Show Preview* in the Finder's *View* menu, a "Remove Metadata" icon should appear underneath the preview, or in the *More* menu.
+In the Finder, right-click a supported file (or a selection of multiple supported files), such as a JPG image, and select "Remove Metadata" (depending on your version of macOS, it may be under a "Services" or "Quick Actions" submenu). Alternatively, if you've enabled **Show Preview** in the Finder's **View** menu, a "Remove Metadata" icon should appear underneath the preview, or in the **More** menu.
 
 A cog icon will briefly appear in your menu bar. When the cog icon has disappeared, your selected file has been cleaned.
 
@@ -18,8 +22,6 @@ Please note that the original file is overwritten. If you require a copy of your
 ![Remove Metadata in the Finder context menu](/Screenshots/context_menu.png?raw=true)
 
 ![Remove Metadata in the Finder preview pane](/Screenshots/preview_pane.png?raw=true)
-
-It is also possible to select multiple supported files at once.
 
 ## FAQ
 
@@ -41,13 +43,18 @@ Many other file types (e.g. PDFs, videos, music, some types of documents) also i
 
 ### How does it work?
 
-Remove Metadata is a simple Automator wrapper for the excellent [ExifTool](https://exiftool.org/) by Phil Harvey, which is bundled within the `.workflow` file itself: no need to install any dependencies. All it currently does is run `exiftool -q -all= -TagsFromFile @ -ColorSpaceTags -overwrite_original_in_place` on items you've selected in the Finder — so that you can skip a step and not have to switch over to a terminal or some other app to anonymize your photos before sharing them.
+Remove Metadata is a simple Automator wrapper for the excellent [ExifTool](https://exiftool.org/) by Phil Harvey, which is bundled within the `.workflow` file itself: no need to install any dependencies. All it currently does is run `exiftool -q -all= -TagsFromFile @ -ColorSpaceTags -Orientation -overwrite_original_in_place` on items you've selected in the Finder — so that you can skip a step and not have to switch over to a terminal or some other app to anonymize your photos before sharing them.
+
+As the command suggests, color space tags and orientation are preserved:
+
+ * Remove Metadata strikes a balance between privacy and color accuracy by removing ICC profiles but keeping the color space. Keeping the color space does not expose any particularly sensitive data in the vast majority of cases, and avoids making the colors of your image dull if it has been taken with or edited on a recent device. If you use a monitor with custom color calibration or a special camera, removing ICC profiles may still result in slightly different colors in your images. If your use case requires perfect color accuracy preservation, you can open `Remove Metadata.workflow` with Automator, and add an extra `-icc_profile` parameter right after `-ColorSpaceTags` to avoid removing ICC profiles.
+ * Orientation does not pose any privacy concerns. Keeping it simply means that your images don't end up the wrong way up if they are rotated through metadata instead of arranging the pixels in that particular orientation. If you would rather the data of your image itself to be rotated, you may rotate it in the Preview app and save it again.
 
 ### How do I know that it worked?
 
-You can see the metadata of images and PDFs in the Preview app, under *Tools > Show Inspector > More info (i icon)*. For audio and video files, the QuickTime app has a similar *Show Movie Inspector* entry in the *Window* menu.
+You can see the metadata of images and PDFs in the Preview app, under **Tools > Show Inspector > More info (i icon)**. For audio and video files, the QuickTime app has a similar **Show Movie Inspector** entry in the **Window** menu.
 
-It is also possible to see some of the metadata by right-clicking on a file in the Finder, and selecting *Get Info*, however it will not be as complete.
+It is also possible to see some of the metadata by right-clicking on a file in the Finder, and selecting **Get Info**, however it will not be as complete.
 
 ### What formats are supported?
 
@@ -59,6 +66,7 @@ Pictures:
 * HEIC, HEIF
 * TIFF
 * WebP
+* AVIF
 * Photoshop, Illustrator
 * PostScript
 * DNG
@@ -77,7 +85,7 @@ Audio/video:
 
 ### How do I uninstall Remove Metadata?
 
-Open System Preferences, then go to *Extensions > Finder*, right-click *Remove Metadata* and select *Move to Trash*.
+Open System Preferences, then go to **Extensions > Finder**, right-click **Remove Metadata** and select **Move to Trash**.
 
 Alternatively, delete the file at `~/Library/Services/Remove\ Metadata.workflow`.
 
