@@ -3,113 +3,13 @@
 <plist version="1.0">
 <dict>
 	<key>AMApplicationBuild</key>
-	<string>521.1</string>
+	<string>523.2</string>
 	<key>AMApplicationVersion</key>
 	<string>2.10</string>
 	<key>AMDocumentVersion</key>
 	<string>2</string>
 	<key>actions</key>
 	<array>
-		<dict>
-			<key>action</key>
-			<dict>
-				<key>AMAccepts</key>
-				<dict>
-					<key>Container</key>
-					<string>List</string>
-					<key>Optional</key>
-					<true/>
-					<key>Types</key>
-					<array>
-						<string>com.apple.cocoa.path</string>
-					</array>
-				</dict>
-				<key>AMActionVersion</key>
-				<string>1.1.2</string>
-				<key>AMApplication</key>
-				<array>
-					<string>Finder</string>
-				</array>
-				<key>AMParameterProperties</key>
-				<dict>
-					<key>fileNames</key>
-					<dict/>
-				</dict>
-				<key>AMProvides</key>
-				<dict>
-					<key>Container</key>
-					<string>List</string>
-					<key>Types</key>
-					<array>
-						<string>com.apple.cocoa.path</string>
-					</array>
-				</dict>
-				<key>ActionBundlePath</key>
-				<string>/System/Library/Automator/Get Specified Finder Items.action</string>
-				<key>ActionName</key>
-				<string>Get Specified Finder Items</string>
-				<key>ActionParameters</key>
-				<dict>
-					<key>fileNames</key>
-					<array/>
-				</dict>
-				<key>BundleIdentifier</key>
-				<string>com.apple.Automator.SpecifiedFiles</string>
-				<key>CFBundleVersion</key>
-				<string>1.1.2</string>
-				<key>CanShowSelectedItemsWhenRun</key>
-				<false/>
-				<key>CanShowWhenRun</key>
-				<true/>
-				<key>Category</key>
-				<array>
-					<string>AMCategoryFilesAndFolders</string>
-				</array>
-				<key>Class Name</key>
-				<string>SpecifiedFilesAction</string>
-				<key>InputUUID</key>
-				<string>F2FC7737-5398-469E-9758-2542BE6C970E</string>
-				<key>Keywords</key>
-				<array>
-					<string>File</string>
-					<string>Choose</string>
-					<string>Find</string>
-					<string>Get</string>
-				</array>
-				<key>OutputUUID</key>
-				<string>40E2C789-1AD5-4368-A845-5212DE54617E</string>
-				<key>UUID</key>
-				<string>16A0542E-BB11-4729-829A-2A344E899E02</string>
-				<key>UnlocalizedApplications</key>
-				<array>
-					<string>Finder</string>
-				</array>
-				<key>arguments</key>
-				<dict>
-					<key>0</key>
-					<dict>
-						<key>default value</key>
-						<array/>
-						<key>name</key>
-						<string>fileNames</string>
-						<key>required</key>
-						<string>0</string>
-						<key>type</key>
-						<string>0</string>
-						<key>uuid</key>
-						<string>0</string>
-					</dict>
-				</dict>
-				<key>isViewVisible</key>
-				<true/>
-				<key>location</key>
-				<string>309.000000:360.000000</string>
-				<key>nibPath</key>
-				<string>/System/Library/Automator/Get Specified Finder Items.action/Contents/Resources/Base.lproj/main.nib</string>
-			</dict>
-			<key>isViewVisible</key>
-			<true/>
-		</dict>
 		<dict>
 			<key>action</key>
 			<dict>
@@ -159,7 +59,53 @@
 				<key>ActionParameters</key>
 				<dict>
 					<key>COMMAND_STRING</key>
-					<string>~/Library/Services/Remove\ Metadata.workflow/Contents/Resources/exiftool/exiftool -q -all= -TagsFromFile @ -ColorSpaceTags -overwrite_original_in_place "$@"</string>
+					<string>APP_NAME="Remove Metadata"
+WORKFLOW_FILE="$APP_NAME.workflow"
+TOOL_PATH="Contents/Resources/exiftool/exiftool"
+
+show_error() {
+  osascript -e 'on run argv' \
+    -e 'display dialog (item 1 of argv) with title (item 2 of argv) buttons {"OK"} default button "OK" with icon caution' \
+    -e 'end run' -- "$1" "$APP_NAME"
+}
+
+workflow_path=""
+for dir in "$HOME/Library/Services" "/Library/Services"; do
+  if [ -d "$dir/$WORKFLOW_FILE" ]; then
+    workflow_path="$dir/$WORKFLOW_FILE"
+    break
+  fi
+done
+
+if [ -z "$workflow_path" ]; then
+  show_error "$WORKFLOW_FILE was not found in ~/Library/Services or /Library/Services. Please make sure it has not been renamed."
+  exit 0
+fi
+
+exiftool_path="$workflow_path/$TOOL_PATH"
+
+if [ ! -x "$exiftool_path" ]; then
+  show_error "Bundled exiftool was not found. Please make sure that it is present and executable at: $exiftool_path"
+  exit 0
+fi
+
+output=$("$exiftool_path" -q -all= -TagsFromFile @ -ColorSpaceTags -Orientation -overwrite_original_in_place "$@" 2&gt;&amp;1 &gt;/dev/null)
+exit_code=$?
+
+if [ "$exit_code" -ne 0 ]; then
+  errors=$(printf '%s\n' "$output" | grep '^Error')
+  total=$(printf '%s\n' "$errors" | grep -c '^Error')
+  output=$(printf '%s\n' "$errors" | head -n 5)
+
+  if [ -z "$output" ]; then
+    output="exiftool failed with exit code $exit_code."
+  elif [ "$total" -gt 5 ]; then
+    output="$output"$'\n'"…and $((total - 5)) more errors."
+  fi
+
+  show_error "$output"
+  exit 0
+fi</string>
 					<key>CheckedForUserDefaultShell</key>
 					<true/>
 					<key>inputMethod</key>
@@ -274,7 +220,7 @@
 				<key>isViewVisible</key>
 				<true/>
 				<key>location</key>
-				<string>309.000000:542.000000</string>
+				<string>282.500000:951.000000</string>
 				<key>nibPath</key>
 				<string>/System/Library/Automator/Run Shell Script.action/Contents/Resources/Base.lproj/main.nib</string>
 			</dict>
@@ -283,15 +229,7 @@
 		</dict>
 	</array>
 	<key>connectors</key>
-	<dict>
-		<key>4160F6B3-8EDB-4D3A-BDEC-8F281287B778</key>
-		<dict>
-			<key>from</key>
-			<string>16A0542E-BB11-4729-829A-2A344E899E02 - 16A0542E-BB11-4729-829A-2A344E899E02</string>
-			<key>to</key>
-			<string>79204882-EBE6-47BA-B822-2E38C2D3CFBE - 79204882-EBE6-47BA-B822-2E38C2D3CFBE</string>
-		</dict>
-	</dict>
+	<dict/>
 	<key>workflowMetaData</key>
 	<dict>
 		<key>applicationBundleID</key>
