@@ -2,6 +2,10 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>RemoveMetadataVersion</key>
+	<string>0.7.1</string>
+	<key>ExiftoolVersion</key>
+	<string>13.55</string>
 	<key>NSServices</key>
 	<array>
 		<dict>
