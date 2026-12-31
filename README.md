@@ -66,6 +66,7 @@ Pictures:
 * HEIC, HEIF
 * TIFF
 * WebP
+* AVIF
 * Photoshop, Illustrator
 * PostScript
 * DNG
