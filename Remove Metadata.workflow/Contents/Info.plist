@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
 	<key>RemoveMetadataVersion</key>
-	<string>0.7.1</string>
+	<string>0.7.2</string>
 	<key>ExiftoolVersion</key>
 	<string>13.55</string>
 	<key>NSServices</key>
