@@ -41,7 +41,12 @@ Many other file types (e.g. PDFs, videos, music, some types of documents) also i
 
 ### How does it work?
 
-Remove Metadata is a simple Automator wrapper for the excellent [ExifTool](https://exiftool.org/) by Phil Harvey, which is bundled within the `.workflow` file itself: no need to install any dependencies. All it currently does is run `exiftool -q -all= -TagsFromFile @ -ColorSpaceTags -overwrite_original_in_place` on items you've selected in the Finder — so that you can skip a step and not have to switch over to a terminal or some other app to anonymize your photos before sharing them.
+Remove Metadata is a simple Automator wrapper for the excellent [ExifTool](https://exiftool.org/) by Phil Harvey, which is bundled within the `.workflow` file itself: no need to install any dependencies. All it currently does is run `exiftool -q -all= -TagsFromFile @ -ColorSpaceTags -Orientation -overwrite_original_in_place` on items you've selected in the Finder — so that you can skip a step and not have to switch over to a terminal or some other app to anonymize your photos before sharing them.
+
+As the command suggests, color space tags and orientation are preserved:
+
+ * Remove Metadata strikes a balance between privacy and color accuracy by removing ICC profiles but keeping the color space. Keeping the color space does not expose any particularly sensitive data in the vast majority of cases, and avoids making the colors of your image dull if it has been taken with or edited on a recent device. If you use a monitor with custom color calibration or a special camera, removing ICC profiles may still result in slightly different colors in your images. If your use case requires perfect color accuracy preservation, you can open `Remove Metadata.workflow` with Automator, and add an extra `-icc_profile` parameter right after `-ColorSpaceTags` to avoid removing ICC profiles.
+ * Orientation does not pose any privacy concerns. Keeping it simply means that your images don't end up the wrong way up if they are rotated through metadata instead of arranging the pixels in that particular orientation. If you would rather the data of your image itself to be rotated, you may rotate it in the Preview app and save it again.
 
 ### How do I know that it worked?
 
