@@ -15,7 +15,7 @@ This installs Remove Metadata for the current user. If you wish to install it fo
 
 In the Finder, right-click a supported file (or a selection of multiple supported files), such as a JPG image, and select "Remove Metadata" (depending on your version of macOS, it may be under a "Services" or "Quick Actions" submenu). Alternatively, if you've enabled **Show Preview** in the Finder's **View** menu, a "Remove Metadata" icon should appear underneath the preview, or in the **More** menu.
 
-A cog icon will briefly appear in your menu bar. When your selected file has been cleaned, a notification sound will play and the cog icon will disappear.
+A cog icon will briefly appear in your menu bar. When the cog icon has disappeared, your selected file has been cleaned.
 
 Please note that the original file is overwritten. If you require a copy of your file with the metadata, make sure to duplicate it before clicking "Remove Metadata".
 
